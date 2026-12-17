@@ -39,3 +39,10 @@ export interface CustomExerciseRow {
   primary_muscles: MuscleId[]
   secondary_muscles: MuscleId[]
 }
+
+export interface Measurement {
+  id: string
+  date: string
+  data: Record<string, number>
+  notes: string
+}

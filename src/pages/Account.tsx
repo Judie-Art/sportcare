@@ -1,3 +1,4 @@
+import Measurements from '../components/Measurements'
 import { DEMO_MODE, exportAll, supabase } from '../lib/store'
 
 export default function Account() {
@@ -19,9 +20,10 @@ export default function Account() {
           iPhone et iPad.
         </div>
       )}
+      <Measurements />
       <div className="card form">
         <h2>Sauvegarde</h2>
-        <p className="muted">Télécharge toutes tes séances et tes exercices personnels dans un fichier JSON.</p>
+        <p className="muted">Télécharge toutes tes séances, tes exercices personnels et tes mensurations dans un fichier JSON.</p>
         <button onClick={download}>Télécharger une sauvegarde</button>
       </div>
       {!DEMO_MODE && (

@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { CustomExerciseRow, Session } from './types'
+import type { CustomExerciseRow, Measurement, Session } from './types'
 
 // Clé publiable : prévue pour être exposée dans le navigateur, la protection vient des règles RLS (Row Level Security).
 // En développement local, sans .env.local et avec VITE_DEMO=1, l'app passe en mode démonstration.
@@ -16,6 +16,7 @@ export const supabase: SupabaseClient | null = DEMO_MODE ? null : createClient(u
 
 const LS_SESSIONS = 'sportcare.sessions'
 const LS_CUSTOM = 'sportcare.custom_exercises'
+const LS_MEASURES = 'sportcare.measurements'
 
 function lsGet<T>(k: string): T[] {
   try {
@@ -110,8 +111,44 @@ export async function deleteCustomExercise(id: string): Promise<void> {
   check(await supabase.from('custom_exercises').delete().eq('id', id))
 }
 
+const MEASURE_COLS = 'id, date, data, notes'
+
+export async function listMeasurements(): Promise<Measurement[]> {
+  if (!supabase) return lsGet<Measurement>(LS_MEASURES).sort((a, b) => b.date.localeCompare(a.date))
+  return check(
+    await supabase.from('measurements').select(MEASURE_COLS).order('date', { ascending: false }),
+  ) as Measurement[]
+}
+
+export async function saveMeasurement(m: Omit<Measurement, 'id'> & { id?: string }): Promise<Measurement> {
+  const payload = { date: m.date, data: m.data, notes: m.notes }
+  if (!supabase) {
+    const saved = { ...payload, id: m.id ?? crypto.randomUUID() }
+    lsSet(LS_MEASURES, [...lsGet<Measurement>(LS_MEASURES).filter((x) => x.id !== saved.id), saved])
+    return saved
+  }
+  if (m.id) {
+    return check(
+      await supabase.from('measurements').update(payload).eq('id', m.id).select(MEASURE_COLS).single(),
+    ) as Measurement
+  }
+  return check(await supabase.from('measurements').insert(payload).select(MEASURE_COLS).single()) as Measurement
+}
+
+export async function deleteMeasurement(id: string): Promise<void> {
+  if (!supabase) {
+    lsSet(LS_MEASURES, lsGet<Measurement>(LS_MEASURES).filter((m) => m.id !== id))
+    return
+  }
+  check(await supabase.from('measurements').delete().eq('id', id))
+}
+
 /** Sauvegarde complète au format JSON (séances et exercices personnels). */
 export async function exportAll(): Promise<string> {
-  const [sessions, custom] = await Promise.all([listSessions(), listCustomExercises()])
-  return JSON.stringify({ exported_at: new Date().toISOString(), sessions, custom_exercises: custom }, null, 2)
+  const [sessions, custom, measurements] = await Promise.all([listSessions(), listCustomExercises(), listMeasurements()])
+  return JSON.stringify(
+    { exported_at: new Date().toISOString(), sessions, custom_exercises: custom, measurements },
+    null,
+    2,
+  )
 }
