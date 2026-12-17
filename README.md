@@ -2,7 +2,7 @@
 
 Application web installable (PWA) de suivi sportif et de rééducation : saisie des séances (prévues ou réalisées, case « séance kiné »), silhouette des muscles travaillés, courbes de progression par exercice, bibliothèque de 90 exercices reliés aux muscles.
 
-Sans configuration, l'app tourne en **mode démonstration** : les données restent dans le navigateur. La mise en ligne ci-dessous active le compte sécurisé et la synchronisation iPhone et iPad.
+L'app est reliée au projet Supabase `sportcare` (adresse et clé publiable dans `src/lib/store.ts`, surchargeables par les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`). Avec `VITE_DEMO=1`, elle tourne en mode démonstration : les données restent dans le navigateur.
 
 ## Mise en ligne (une seule fois, environ 20 minutes)
 
@@ -35,7 +35,7 @@ Les offres gratuites de Supabase et Vercel suffisent (0 €/mois). Un projet Sup
 
 ```bash
 npm install
-cp .env.example .env.local   # facultatif : sans ce fichier, mode démonstration
+VITE_DEMO=1 npm run dev      # mode démonstration, sans toucher aux vraies données
 npm run dev
 ```
 
