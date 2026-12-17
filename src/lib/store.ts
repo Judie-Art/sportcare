@@ -1,8 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { CustomExerciseRow, Session } from './types'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// Clé publiable : prévue pour être exposée dans le navigateur, la protection vient des règles RLS (Row Level Security).
+// En développement local, sans .env.local et avec VITE_DEMO=1, l'app passe en mode démonstration.
+const DEFAULT_URL = 'https://sosfdnnwutlgahhahqvx.supabase.co'
+const DEFAULT_KEY = 'sb_publishable_ZYtbyy_pwQmuAAeqGXTXUA_fjkRMsCU'
+const demo = import.meta.env.VITE_DEMO === '1'
+const url = demo ? undefined : ((import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_URL)
+const key = demo ? undefined : ((import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || DEFAULT_KEY)
 
 /** Mode démo : sans configuration Supabase, les données restent dans le navigateur. */
 export const DEMO_MODE = !url || !key
