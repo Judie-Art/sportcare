@@ -14,6 +14,8 @@ L'app est reliée au projet Supabase `sportcare` (adresse et clé publiable dans
 4. Ouvre « Authentication » puis « Users », clique « Add user », puis « Create new user ». Saisis ton e-mail et un mot de passe solide, coche « Auto Confirm User ».
 5. Ouvre « Project Settings » puis « API » (ou « Data API »). Note la valeur « Project URL » et la clé publique « anon » (ou « publishable »). Ne copie jamais la clé « service_role » (ou « secret ») dans l'app.
 
+L'app en ligne : https://sportcare-one.vercel.app
+
 ### 2. Vercel (hébergement de l'app)
 
 1. Crée un compte gratuit sur https://vercel.com avec « Continue with GitHub ».
@@ -36,7 +38,6 @@ Les offres gratuites de Supabase et Vercel suffisent (0 €/mois). Un projet Sup
 ```bash
 npm install
 VITE_DEMO=1 npm run dev      # mode démonstration, sans toucher aux vraies données
-npm run dev
 ```
 
 Structure : `src/data/exercises.ts` (bibliothèque), `src/data/muscles.ts` (zones de la silhouette), `src/components/BodyMap.tsx` (silhouette), `src/lib/store.ts` (accès aux données), `src/pages/` (écrans), `supabase/schema.sql` (tables et règles d'accès).
