@@ -56,3 +56,9 @@ create policy "own custom exercises" on public.custom_exercises
   for all to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
+
+-- Droits d'accès via l'API (utile si l'accès automatique aux nouvelles tables est désactivé).
+grant select, insert, update, delete on public.sessions to authenticated;
+grant select, insert, update, delete on public.custom_exercises to authenticated;
+revoke all on public.sessions from anon;
+revoke all on public.custom_exercises from anon;
